@@ -1,3 +1,8 @@
+import type { CompanyIntel } from './companyIntel';
+import { generateCompanyIntel } from './companyIntel';
+import type { StandardizedSkills } from './schema';
+import { DEFAULT_SKILLS, DEFAULT_PLAN_7_DAYS, DEFAULT_CHECKLIST, DEFAULT_QUESTIONS } from './schema';
+
 export interface ExtractedSkills {
   coreCS: string[];
   languages: string[];
@@ -7,18 +12,17 @@ export interface ExtractedSkills {
   testing: string[];
 }
 
-import type { CompanyIntel } from './companyIntel';
-import { generateCompanyIntel } from './companyIntel';
-
 export interface AnalysisResult {
   id: string;
   createdAt: string;
+  updatedAt: string;
   company: string;
   role: string;
   jdText: string;
   extractedSkills: ExtractedSkills;
   readinessScore: number;
   baseReadinessScore: number;
+  finalScore: number;
   skillConfidenceMap: Record<string, 'know' | 'practice'>;
   companyIntel: CompanyIntel | null;
   plan: DayPlan[];
@@ -382,44 +386,80 @@ export function generateQuestions(skills: ExtractedSkills): string[] {
   return questions.slice(0, 10);
 }
 
+function convertToStandardizedSkills(extracted: ExtractedSkills): StandardizedSkills {
+  return {
+    coreCS: extracted.coreCS,
+    languages: extracted.languages,
+    web: extracted.web,
+    data: extracted.data,
+    cloud: extracted.cloudDevOps,
+    testing: extracted.testing,
+    other: []
+  };
+}
+
 export function analyzeJD(company: string, role: string, jdText: string): AnalysisResult {
   const extractedSkills = extractSkills(jdText);
   
-  // If no skills detected, show general fresher stack
+  // Check if any skills were detected
   const hasAnySkills = Object.values(extractedSkills).some(arr => arr.length > 0);
+  
+  // Convert to standardized skills format
+  let standardizedSkills: StandardizedSkills = convertToStandardizedSkills(extractedSkills);
+  
+  // If no skills detected, use defaults
+  let plan: DayPlan[];
+  let checklist: RoundChecklist[];
+  let questions: string[];
+  
   if (!hasAnySkills) {
-    extractedSkills.coreCS = ['DSA', 'OOP'];
-    extractedSkills.languages = ['Java', 'Python'];
+    standardizedSkills = { ...DEFAULT_SKILLS };
+    plan = DEFAULT_PLAN_7_DAYS.map((d, i) => ({
+      day: i + 1,
+      title: d.focus,
+      tasks: d.tasks
+    }));
+    checklist = DEFAULT_CHECKLIST.map((c, i) => ({
+      round: `Round ${i + 1}`,
+      title: c.roundTitle,
+      items: c.items
+    }));
+    questions = DEFAULT_QUESTIONS;
+  } else {
+    plan = generatePlan(extractedSkills);
+    checklist = generateChecklist(extractedSkills);
+    questions = generateQuestions(extractedSkills);
   }
 
   const baseReadinessScore = calculateReadinessScore(extractedSkills, company, role, jdText.length);
-  const plan = generatePlan(extractedSkills);
-  const checklist = generateChecklist(extractedSkills);
-  const questions = generateQuestions(extractedSkills);
 
   // Initialize skill confidence map with all skills as "practice"
   const skillConfidenceMap: Record<string, 'know' | 'practice'> = {};
-  Object.values(extractedSkills).flat().forEach(skill => {
+  Object.values(standardizedSkills).flat().forEach(skill => {
     skillConfidenceMap[skill] = 'practice';
   });
 
   // Generate company intel
-  const hasDSA = extractedSkills.coreCS.includes('DSA');
-  const hasWeb = extractedSkills.web.length > 0;
-  const hasSystemDesign = extractedSkills.coreCS.includes('System Design') || 
-                          extractedSkills.cloudDevOps.length > 0;
+  const hasDSA = standardizedSkills.coreCS.includes('DSA');
+  const hasWeb = standardizedSkills.web.length > 0;
+  const hasSystemDesign = standardizedSkills.coreCS.includes('System Design') || 
+                          standardizedSkills.cloud.length > 0;
   
   const companyIntel = generateCompanyIntel(company, jdText, hasDSA, hasWeb, hasSystemDesign);
 
+  const now = new Date().toISOString();
+
   return {
     id: Date.now().toString(),
-    createdAt: new Date().toISOString(),
-    company,
-    role,
+    createdAt: now,
+    updatedAt: now,
+    company: company || '',
+    role: role || '',
     jdText,
-    extractedSkills,
+    extractedSkills: standardizedSkills as unknown as ExtractedSkills,
     readinessScore: baseReadinessScore,
     baseReadinessScore,
+    finalScore: baseReadinessScore,
     skillConfidenceMap,
     companyIntel,
     plan,

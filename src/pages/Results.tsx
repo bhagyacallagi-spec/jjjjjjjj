@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { CircularProgress } from '../components/CircularProgress';
 import type { AnalysisResult } from '../utils/skillExtractor';
+import type { StandardizedAnalysisEntry } from '../utils/schema';
 import { calculateLiveScore } from '../utils/skillExtractor';
 import { updateAnalysis } from '../utils/storage';
 import { 
@@ -86,7 +87,7 @@ export const Results: React.FC = () => {
   const { result: initialResult } = (location.state as LocationState) || {};
   
   const [result, setResult] = useState<AnalysisResult | undefined>(initialResult);
-  const [liveScore, setLiveScore] = useState<number>(initialResult?.readinessScore || 0);
+  const [liveScore, setLiveScore] = useState<number>(initialResult?.finalScore || 0);
 
   useEffect(() => {
     if (result) {
@@ -127,10 +128,13 @@ export const Results: React.FC = () => {
       ...skillConfidenceMap,
       [skill]: skillConfidenceMap[skill] === 'know' ? 'practice' : 'know'
     };
+    const newFinalScore = calculateLiveScore(baseReadinessScore, newConfidenceMap);
     const updatedResult: AnalysisResult = {
       ...result,
       skillConfidenceMap: newConfidenceMap,
-      readinessScore: calculateLiveScore(baseReadinessScore, newConfidenceMap)
+      finalScore: newFinalScore,
+      readinessScore: newFinalScore,
+      updatedAt: new Date().toISOString()
     };
     setResult(updatedResult);
     updateAnalysis(updatedResult);

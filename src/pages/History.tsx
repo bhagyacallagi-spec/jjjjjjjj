@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { getHistory, deleteAnalysis } from '../utils/storage';
-import type { AnalysisResult } from '../utils/skillExtractor';
+import { getHistoryWithStatus, deleteAnalysis, getHistory } from '../utils/storage';
+import type { StandardizedAnalysisEntry } from '../utils/schema';
 import { 
   History, 
   Trash2, 
@@ -10,28 +10,47 @@ import {
   Building2, 
   Briefcase, 
   Target,
-  Calendar
+  Calendar,
+  AlertTriangle
 } from 'lucide-react';
 
 export const HistoryPage: React.FC = () => {
   const navigate = useNavigate();
-  const [history, setHistory] = React.useState<AnalysisResult[]>([]);
+  const [history, setHistory] = React.useState<StandardizedAnalysisEntry[]>([]);
+  const [hasCorrupted, setHasCorrupted] = React.useState(false);
 
   React.useEffect(() => {
-    setHistory(getHistory());
+    const result = getHistoryWithStatus();
+    setHistory(result.entries);
+    setHasCorrupted(result.hasCorrupted);
   }, []);
 
-  const handleView = (result: AnalysisResult) => {
-    navigate('/results', { state: { result } });
+  const handleView = (result: StandardizedAnalysisEntry) => {
+    // Convert to AnalysisResult format for compatibility
+    const convertedResult = {
+      ...result,
+      readinessScore: result.finalScore,
+      extractedSkills: {
+        coreCS: result.extractedSkills.coreCS,
+        languages: result.extractedSkills.languages,
+        web: result.extractedSkills.web,
+        data: result.extractedSkills.data,
+        cloudDevOps: result.extractedSkills.cloud,
+        testing: result.extractedSkills.testing
+      }
+    };
+    navigate('/results', { state: { result: convertedResult } });
   };
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     deleteAnalysis(id);
-    setHistory(getHistory());
+    const result = getHistoryWithStatus();
+    setHistory(result.entries);
+    setHasCorrupted(result.hasCorrupted);
   };
 
-  const getTotalSkills = (skills: AnalysisResult['extractedSkills']) => {
+  const getTotalSkills = (skills: StandardizedAnalysisEntry['extractedSkills']) => {
     return Object.values(skills).reduce((acc, arr) => acc + arr.length, 0);
   };
 
@@ -46,6 +65,18 @@ export const HistoryPage: React.FC = () => {
           View your previous job description analyses and preparation plans.
         </p>
       </div>
+
+      {/* Corrupted entry warning */}
+      {hasCorrupted && (
+        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm text-amber-800">
+              One saved entry couldn't be loaded. Create a new analysis.
+            </p>
+          </div>
+        </div>
+      )}
 
       {history.length === 0 ? (
         <Card>
@@ -96,11 +127,11 @@ export const HistoryPage: React.FC = () => {
                     <div 
                       className="w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold"
                       style={{
-                        backgroundColor: item.readinessScore >= 70 ? '#DCFCE7' : item.readinessScore >= 50 ? '#FEF3C7' : '#FEE2E2',
-                        color: item.readinessScore >= 70 ? '#166534' : item.readinessScore >= 50 ? '#92400E' : '#991B1B',
+                        backgroundColor: item.finalScore >= 70 ? '#DCFCE7' : item.finalScore >= 50 ? '#FEF3C7' : '#FEE2E2',
+                        color: item.finalScore >= 70 ? '#166534' : item.finalScore >= 50 ? '#92400E' : '#991B1B',
                       }}
                     >
-                      {item.readinessScore}
+                      {item.finalScore}
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Readiness Score</p>
