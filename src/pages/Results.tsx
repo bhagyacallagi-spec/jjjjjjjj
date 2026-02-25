@@ -20,7 +20,12 @@ import {
   Copy,
   Download,
   AlertCircle,
-  Play
+  Play,
+  Building2,
+  Users,
+  Briefcase,
+  Info,
+  CheckSquare
 } from 'lucide-react';
 
 interface LocationState {
@@ -435,6 +440,122 @@ Start with Day 1 of your preparation plan.
               </div>
             </CardContent>
           </Card>
+
+          {/* Company Intel */}
+          {result.companyIntel && (
+            <Card className="border-l-4 border-l-primary">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-primary" />
+                  Company Intel
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-center gap-2 text-gray-500 mb-1">
+                      <Building2 className="w-4 h-4" />
+                      <span className="text-sm">Company</span>
+                    </div>
+                    <p className="font-semibold text-gray-900">{result.companyIntel.name}</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-center gap-2 text-gray-500 mb-1">
+                      <Briefcase className="w-4 h-4" />
+                      <span className="text-sm">Industry</span>
+                    </div>
+                    <p className="font-semibold text-gray-900">{result.companyIntel.industry}</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-center gap-2 text-gray-500 mb-1">
+                      <Users className="w-4 h-4" />
+                      <span className="text-sm">Size</span>
+                    </div>
+                    <p className="font-semibold text-gray-900">{result.companyIntel.sizeLabel}</p>
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <Target className="w-4 h-4 text-primary" />
+                    Typical Hiring Focus
+                  </h4>
+                  <ul className="space-y-2">
+                    {result.companyIntel.hiringFocus.map((focus, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
+                        <span className="text-primary mt-1">•</span>
+                        {focus}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-gray-400 bg-gray-50 p-2 rounded">
+                  <Info className="w-3 h-3" />
+                  Demo Mode: Company intel generated heuristically based on company name and JD analysis.
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Round Mapping */}
+          {result.companyIntel && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckSquare className="w-5 h-5 text-primary" />
+                  Interview Round Mapping
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="relative">
+                  {/* Timeline line */}
+                  <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-primary-200"></div>
+                  
+                  <div className="space-y-6">
+                    {result.companyIntel.typicalRounds.map((round, idx) => (
+                      <div key={idx} className="relative flex gap-4">
+                        {/* Timeline dot */}
+                        <div className="relative z-10 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shrink-0">
+                          {round.round}
+                        </div>
+                        
+                        <div className="flex-1 bg-gray-50 rounded-lg p-4">
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-semibold text-gray-900">{round.name}</h4>
+                            <span className="text-xs font-medium text-primary bg-primary-100 px-2 py-1 rounded">
+                              Round {round.round}
+                            </span>
+                          </div>
+                          
+                          <p className="text-sm text-gray-600 mb-3">{round.description}</p>
+                          
+                          <div className="bg-white rounded p-3 mb-3 border-l-2 border-primary">
+                            <p className="text-xs font-medium text-gray-500 mb-1">Why this round matters:</p>
+                            <p className="text-sm text-gray-700">{round.whyItMatters}</p>
+                          </div>
+                          
+                          <div>
+                            <p className="text-xs font-medium text-gray-500 mb-2">Focus areas:</p>
+                            <div className="flex flex-wrap gap-2">
+                              {round.focusAreas.map((area, areaIdx) => (
+                                <span 
+                                  key={areaIdx}
+                                  className="text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-600"
+                                >
+                                  {area}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Action Next Box */}
           <Card className="bg-gradient-to-r from-primary-50 to-white border-primary-200">

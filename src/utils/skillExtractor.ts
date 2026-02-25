@@ -7,6 +7,9 @@ export interface ExtractedSkills {
   testing: string[];
 }
 
+import type { CompanyIntel } from './companyIntel';
+import { generateCompanyIntel } from './companyIntel';
+
 export interface AnalysisResult {
   id: string;
   createdAt: string;
@@ -17,6 +20,7 @@ export interface AnalysisResult {
   readinessScore: number;
   baseReadinessScore: number;
   skillConfidenceMap: Record<string, 'know' | 'practice'>;
+  companyIntel: CompanyIntel | null;
   plan: DayPlan[];
   checklist: RoundChecklist[];
   questions: string[];
@@ -399,6 +403,14 @@ export function analyzeJD(company: string, role: string, jdText: string): Analys
     skillConfidenceMap[skill] = 'practice';
   });
 
+  // Generate company intel
+  const hasDSA = extractedSkills.coreCS.includes('DSA');
+  const hasWeb = extractedSkills.web.length > 0;
+  const hasSystemDesign = extractedSkills.coreCS.includes('System Design') || 
+                          extractedSkills.cloudDevOps.length > 0;
+  
+  const companyIntel = generateCompanyIntel(company, jdText, hasDSA, hasWeb, hasSystemDesign);
+
   return {
     id: Date.now().toString(),
     createdAt: new Date().toISOString(),
@@ -409,6 +421,7 @@ export function analyzeJD(company: string, role: string, jdText: string): Analys
     readinessScore: baseReadinessScore,
     baseReadinessScore,
     skillConfidenceMap,
+    companyIntel,
     plan,
     checklist,
     questions,
