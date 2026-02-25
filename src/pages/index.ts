@@ -4,3 +4,6 @@ export { Practice } from './Practice';
 export { Assessments } from './Assessments';
 export { Resources } from './Resources';
 export { Profile } from './Profile';
+export { JDAnalyzer } from './JDAnalyzer';
+export { Results } from './Results';
+export { HistoryPage } from './History';

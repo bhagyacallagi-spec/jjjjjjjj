@@ -5,10 +5,14 @@ import {
   ClipboardList,
   BookOpen,
   User,
+  Sparkles,
+  History,
 } from 'lucide-react';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/dashboard/analyze', label: 'JD Analyzer', icon: Sparkles },
+  { path: '/dashboard/history', label: 'History', icon: History },
   { path: '/dashboard/practice', label: 'Practice', icon: Code2 },
   { path: '/dashboard/assessments', label: 'Assessments', icon: ClipboardList },
   { path: '/dashboard/resources', label: 'Resources', icon: BookOpen },

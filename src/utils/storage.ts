@@ -1,0 +1,29 @@
+import type { AnalysisResult } from './skillExtractor';
+
+const STORAGE_KEY = 'placement_readiness_history';
+
+export function saveAnalysis(result: AnalysisResult): void {
+  const history = getHistory();
+  history.unshift(result);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+}
+
+export function getHistory(): AnalysisResult[] {
+  if (typeof window === 'undefined') return [];
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored ? JSON.parse(stored) : [];
+}
+
+export function getAnalysisById(id: string): AnalysisResult | null {
+  const history = getHistory();
+  return history.find(item => item.id === id) || null;
+}
+
+export function deleteAnalysis(id: string): void {
+  const history = getHistory().filter(item => item.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+}
+
+export function clearHistory(): void {
+  localStorage.removeItem(STORAGE_KEY);
+}
