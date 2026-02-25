@@ -7,3 +7,5 @@ export { Profile } from './Profile';
 export { JDAnalyzer } from './JDAnalyzer';
 export { Results } from './Results';
 export { HistoryPage } from './History';
+export { TestChecklist } from './TestChecklist';
+export { Ship } from './Ship';

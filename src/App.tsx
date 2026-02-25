@@ -9,7 +9,9 @@ import {
   Profile,
   JDAnalyzer,
   Results,
-  HistoryPage
+  HistoryPage,
+  TestChecklist,
+  Ship
 } from './pages';
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
           <Route path="analyze" element={<JDAnalyzer />} />
           <Route path="history" element={<HistoryPage />} />
         </Route>
+        <Route path="/prp/07-test" element={<TestChecklist />} />
+        <Route path="/prp/08-ship" element={<Ship />} />
       </Routes>
     </BrowserRouter>
   );
