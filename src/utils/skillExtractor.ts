@@ -15,6 +15,8 @@ export interface AnalysisResult {
   jdText: string;
   extractedSkills: ExtractedSkills;
   readinessScore: number;
+  baseReadinessScore: number;
+  skillConfidenceMap: Record<string, 'know' | 'practice'>;
   plan: DayPlan[];
   checklist: RoundChecklist[];
   questions: string[];
@@ -386,10 +388,16 @@ export function analyzeJD(company: string, role: string, jdText: string): Analys
     extractedSkills.languages = ['Java', 'Python'];
   }
 
-  const readinessScore = calculateReadinessScore(extractedSkills, company, role, jdText.length);
+  const baseReadinessScore = calculateReadinessScore(extractedSkills, company, role, jdText.length);
   const plan = generatePlan(extractedSkills);
   const checklist = generateChecklist(extractedSkills);
   const questions = generateQuestions(extractedSkills);
+
+  // Initialize skill confidence map with all skills as "practice"
+  const skillConfidenceMap: Record<string, 'know' | 'practice'> = {};
+  Object.values(extractedSkills).flat().forEach(skill => {
+    skillConfidenceMap[skill] = 'practice';
+  });
 
   return {
     id: Date.now().toString(),
@@ -398,9 +406,23 @@ export function analyzeJD(company: string, role: string, jdText: string): Analys
     role,
     jdText,
     extractedSkills,
-    readinessScore,
+    readinessScore: baseReadinessScore,
+    baseReadinessScore,
+    skillConfidenceMap,
     plan,
     checklist,
     questions,
   };
+}
+
+export function calculateLiveScore(baseScore: number, skillConfidenceMap: Record<string, 'know' | 'practice'>): number {
+  let adjustment = 0;
+  Object.values(skillConfidenceMap).forEach(confidence => {
+    if (confidence === 'know') {
+      adjustment += 2;
+    } else {
+      adjustment -= 2;
+    }
+  });
+  return Math.max(0, Math.min(100, baseScore + adjustment));
 }
